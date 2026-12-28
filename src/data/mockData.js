@@ -194,6 +194,20 @@ export const patients = [
         type: 'video',
         videoUrl: 'https://www.youtube.com/embed/dQw4w9WgXcQ',
       },
+      {
+        id: 'e6b',
+        title: 'Sound Runner: Multisyllable Words',
+        instruction: 'Help your runner leap through each hoop — say the word clearly to clear it!',
+        type: 'runner',
+        words: [
+          { word: 'butterfly', emoji: '🦋', hint: 'but-ter-fly — 3 taps' },
+          { word: 'dinosaur', emoji: '🦕', hint: 'di-no-saur — 3 taps' },
+          { word: 'umbrella', emoji: '☂️', hint: 'um-brel-la — 3 taps' },
+          { word: 'elephant', emoji: '🐘', hint: 'el-e-phant — 3 taps' },
+          { word: 'spaghetti', emoji: '🍝', hint: 'spa-ghet-ti — say it slow' },
+          { word: 'telephone', emoji: '☎️', hint: 'tel-e-phone — 3 taps' },
+        ],
+      },
     ],
     sessionNotes:
       'Liam demonstrated improved consistency on CV and CVC syllable shapes in isolation but continues to show marked difficulty with multisyllabic targets in connected speech. Motor sequencing errors are most prominent in word-final position. He is motivated and responds well to tactile cueing and reduced speech rate. Parent attends all sessions and implements home program consistently.',

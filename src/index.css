@@ -33,6 +33,53 @@
   50%       { opacity: 1.0; }
 }
 
+@keyframes runnerBounce {
+  0%, 100% { transform: translateY(0) rotate(0deg); }
+  50%       { transform: translateY(-8px) rotate(-4deg); }
+}
+
+@keyframes runnerJump {
+  0%   { transform: translateY(0) scale(1, 1); }
+  25%  { transform: translateY(2px) scale(1.15, 0.85); }
+  55%  { transform: translateY(-38px) scale(0.9, 1.1) rotate(-12deg); }
+  80%  { transform: translateY(0) scale(1.05, 0.95) rotate(4deg); }
+  100% { transform: translateY(0) scale(1, 1) rotate(0deg); }
+}
+
+@keyframes runnerStumble {
+  0%   { transform: translateY(0) rotate(0deg); }
+  20%  { transform: translateY(4px) rotate(-18deg); }
+  45%  { transform: translateY(8px) rotate(14deg); }
+  70%  { transform: translateY(2px) rotate(-8deg); }
+  100% { transform: translateY(0) rotate(0deg); }
+}
+
+@keyframes hoopEnter {
+  0%   { transform: translateX(160px) scale(0.85); opacity: 0; }
+  100% { transform: translateX(0) scale(1); opacity: 1; }
+}
+
+@keyframes hoopClear {
+  0%   { transform: translateX(0) scale(1); opacity: 1; }
+  40%  { transform: translateX(-10px) scale(1.12); opacity: 1; }
+  100% { transform: translateX(-90px) scale(0.7); opacity: 0; }
+}
+
+@keyframes hoopFall {
+  0%   { transform: translateX(0) rotate(0deg); opacity: 1; }
+  100% { transform: translateX(-30px) rotate(70deg); opacity: 0; }
+}
+
+@keyframes confettiBurst {
+  0%   { transform: translate(0, 0) scale(0.6) rotate(0deg); opacity: 1; }
+  100% { transform: translate(var(--dx, 24px), var(--dy, -36px)) scale(1) rotate(180deg); opacity: 0; }
+}
+
+@keyframes groundScroll {
+  0%   { background-position: 0 0; }
+  100% { background-position: -64px 0; }
+}
+
 @layer utilities {
   .scrollbar-thin {
     scrollbar-width: thin;

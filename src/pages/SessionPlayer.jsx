@@ -2,6 +2,7 @@ import { useState, useEffect, useRef } from 'react'
 import { useParams, useNavigate, useLocation } from 'react-router-dom'
 import { usePatientData } from '../context/PatientDataContext.jsx'
 import VoiceQuiz from '../components/VoiceQuiz.jsx'
+import SoundRunner from '../components/games/SoundRunner.jsx'
 import XpPopup from '../components/XpPopup.jsx'
 import SessionComplete from '../components/SessionComplete.jsx'
 
@@ -424,6 +425,7 @@ export default function SessionPlayer() {
     if (ex?.gameType === 'word-sort') return { label: '🗂 Word Sort', cls: 'bg-violet-50 text-violet-600 border-violet-100' }
     if (ex?.type === 'video') return { label: '🎬 Video', cls: 'bg-blue-50 text-blue-600 border-blue-100' }
     if (ex?.type === 'quiz') return { label: '🎤 Voice Quiz', cls: 'bg-purple-50 text-purple-600 border-purple-100' }
+    if (ex?.type === 'runner') return { label: '🐰 Sound Runner', cls: 'bg-orange-50 text-orange-600 border-orange-100' }
     return { label: '📋 Exercise', cls: 'bg-teal-50 text-teal-600 border-teal-100' }
   }
 
@@ -547,6 +549,13 @@ export default function SessionPlayer() {
               <VoiceQuiz
                 targetWord={currentExercise.targetWord || currentExercise.title}
                 onGrade={(grade, xp) => { if (!isCompleted) handleExerciseComplete(xp) }}
+              />
+            )}
+
+            {!currentExercise?.gameType && currentExercise?.type === 'runner' && (
+              <SoundRunner
+                exercise={currentExercise}
+                onComplete={(xp) => { if (!isCompleted) handleExerciseComplete(xp) }}
               />
             )}
           </div>

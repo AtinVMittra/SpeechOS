@@ -1,24 +1,4 @@
-import { useState, useEffect, useRef } from 'react'
-
-function levenshtein(a, b) {
-  const m = a.length, n = b.length
-  const dp = Array.from({ length: m + 1 }, (_, i) => [i, ...Array(n).fill(0)])
-  for (let j = 0; j <= n; j++) dp[0][j] = j
-  for (let i = 1; i <= m; i++) {
-    for (let j = 1; j <= n; j++) {
-      dp[i][j] = a[i - 1] === b[j - 1]
-        ? dp[i - 1][j - 1]
-        : 1 + Math.min(dp[i - 1][j], dp[i][j - 1], dp[i - 1][j - 1])
-    }
-  }
-  return dp[m][n]
-}
-
-function computeSimilarity(recognized, target) {
-  if (!recognized || !target) return 0
-  const dist = levenshtein(recognized.toLowerCase(), target.toLowerCase())
-  return 1 - dist / Math.max(recognized.length, target.length, 1)
-}
+import { useVoiceAttempt } from '../hooks/useVoiceAttempt.js'
 
 const GRADE_CONFIG = {
   A: { color: 'text-emerald-600', bg: 'bg-emerald-50 border-emerald-200', xp: 30, msg: 'Excellent pronunciation!' },
@@ -28,57 +8,10 @@ const GRADE_CONFIG = {
 }
 
 export default function VoiceQuiz({ targetWord, onGrade }) {
-  const [supported] = useState(() => !!(window.SpeechRecognition || window.webkitSpeechRecognition))
-  const [listening, setListening] = useState(false)
-  const [transcript, setTranscript] = useState('')
-  const [grade, setGrade] = useState(null)
-  const [fallbackInput, setFallbackInput] = useState('')
-  const recognitionRef = useRef(null)
-
-  useEffect(() => {
-    return () => {
-      if (recognitionRef.current) {
-        try { recognitionRef.current.abort() } catch (_) {}
-      }
-    }
-  }, [])
-
-  function startListening() {
-    const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition
-    const recognition = new SpeechRecognition()
-    recognitionRef.current = recognition
-    recognition.continuous = false
-    recognition.lang = 'en-US'
-    recognition.interimResults = false
-
-    recognition.onstart = () => setListening(true)
-    recognition.onend = () => setListening(false)
-
-    recognition.onresult = (e) => {
-      const heard = e.results[0][0].transcript.trim()
-      setTranscript(heard)
-      gradeAnswer(heard)
-    }
-
-    recognition.onerror = () => {
-      setListening(false)
-    }
-
-    recognition.start()
-  }
-
-  function gradeAnswer(answer) {
-    const score = computeSimilarity(answer, targetWord)
-    const g = score >= 0.85 ? 'A' : score >= 0.65 ? 'B' : score >= 0.35 ? 'C' : 'D'
-    setGrade(g)
-    onGrade(g, GRADE_CONFIG[g].xp)
-  }
-
-  function handleFallbackSubmit() {
-    if (!fallbackInput.trim()) return
-    setTranscript(fallbackInput.trim())
-    gradeAnswer(fallbackInput.trim())
-  }
+  const {
+    supported, listening, transcript, grade, error,
+    fallbackInput, setFallbackInput, start, submitFallback,
+  } = useVoiceAttempt(targetWord, (g) => onGrade(g, GRADE_CONFIG[g].xp))
 
   return (
     <div className="space-y-5">
@@ -91,6 +24,7 @@ export default function VoiceQuiz({ targetWord, onGrade }) {
 
       {!grade && (
         <>
+          {error && <p role="alert" className="text-sm text-red-500 text-center">{error}</p>}
           {supported ? (
             <div className="text-center space-y-4">
               {/* Waveform animation while listening */}
@@ -113,7 +47,7 @@ export default function VoiceQuiz({ targetWord, onGrade }) {
                 <p className="text-sm text-slate-400">Press the mic and say the word above</p>
               )}
               <button
-                onClick={startListening}
+                onClick={start}
                 disabled={listening}
                 className={`w-16 h-16 rounded-full mx-auto flex items-center justify-center transition-all shadow-lg ${
                   listening
@@ -136,12 +70,12 @@ export default function VoiceQuiz({ targetWord, onGrade }) {
                   type="text"
                   value={fallbackInput}
                   onChange={e => setFallbackInput(e.target.value)}
-                  onKeyDown={e => e.key === 'Enter' && handleFallbackSubmit()}
+                  onKeyDown={e => e.key === 'Enter' && submitFallback()}
                   placeholder={`Type "${targetWord}"`}
                   className="flex-1 border border-slate-200 rounded-xl px-4 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-teal-500"
                 />
                 <button
-                  onClick={handleFallbackSubmit}
+                  onClick={submitFallback}
                   className="bg-teal-600 text-white text-sm font-medium px-4 rounded-xl hover:bg-teal-700"
                 >
                   Submit

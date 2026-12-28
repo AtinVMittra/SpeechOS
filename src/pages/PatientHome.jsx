@@ -160,7 +160,7 @@ export default function PatientHome() {
             <h3 className="text-sm font-semibold text-slate-700 mb-3">Today's Exercises</h3>
             <div className="space-y-2">
               {patient.exercises.map((ex, i) => {
-                const typeIcon = ex.type === 'video' ? '🎬' : ex.type === 'quiz' ? '🎤' : '📋'
+                const typeIcon = ex.type === 'video' ? '🎬' : ex.type === 'quiz' ? '🎤' : ex.type === 'runner' ? '🐰' : '📋'
                 return (
                   <div key={ex.id} className="flex items-center gap-3 py-1">
                     <div className="w-7 h-7 rounded-full bg-teal-50 border border-teal-100 flex items-center justify-center text-sm">
